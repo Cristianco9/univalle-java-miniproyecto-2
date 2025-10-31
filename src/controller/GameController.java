@@ -19,6 +19,12 @@ public class GameController {
     private boolean isPlayerRegistered = false;
     private int playerCount = 1;
 
+    // 🔹 Datos de los jugadores
+    private String player1Name = "";
+    private String player2Name = "";
+    private int player1Money = 0;
+    private int player2Money = 0;
+
     public GameController() {
         mainFrame = new JFrame("CRAPS DELUXE");
         mainFrame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
@@ -34,25 +40,55 @@ public class GameController {
         registerView = new RegisterGUI();
         gameView = new GameGUI();
 
+        // Agregar vistas al panel de tarjetas
         cardPanel.add(startView, "start");
         cardPanel.add(modeView, "mode");
         cardPanel.add(registerView, "register");
         cardPanel.add(gameView, "game");
 
-        // ✅ Ambos botones de StartGUI llevan a selección de modo
-        startView.onStart(e -> showModeSelection());
-        startView.onRegister(e -> showModeSelection());
-
-        modeView.onSinglePlayerSelected(e -> handleModeSelected(1));
-        modeView.onMultiPlayerSelected(e -> handleModeSelected(2));
-
-        registerView.onRegisterSuccess(e -> handleRegisterSuccess());
+        // Conectar eventos
+        connectEvents();
 
         mainFrame.setContentPane(cardPanel);
         showStart();
         mainFrame.setVisible(true);
     }
 
+    private void connectEvents() {
+        // --- StartGUI ---
+        startView.onStart(e -> {
+            if (!isPlayerRegistered) {
+                JOptionPane.showMessageDialog(mainFrame,
+                        "⚠️ Primero debes registrar al jugador antes de iniciar el juego.",
+                        "Registro requerido",
+                        JOptionPane.WARNING_MESSAGE);
+                showModeSelection();
+            } else {
+                showGame();
+            }
+        });
+
+        startView.onRegister(e -> showModeSelection());
+        startView.onExit(e -> System.exit(0));
+
+        // --- ModeSelectionGUI ---
+        modeView.onSinglePlayerSelected(e -> handleModeSelected(1));
+        modeView.onMultiPlayerSelected(e -> handleModeSelected(2));
+
+        // --- RegisterGUI ---
+        registerView.onRegisterSuccess(e -> handleRegisterSuccess());
+
+        // --- GameGUI ---
+        gameView.onRollDice(e -> gameView.rollDice());
+        gameView.onBack(e -> {
+            isPlayerRegistered = false;
+            showStart();
+        });
+    }
+
+    // ---------------------------------------
+    // 🔹 Métodos de navegación
+    // ---------------------------------------
     public void showStart() {
         layout.show(cardPanel, "start");
     }
@@ -69,6 +105,9 @@ public class GameController {
         layout.show(cardPanel, "game");
     }
 
+    // ---------------------------------------
+    // 🔹 Lógica de flujo del juego
+    // ---------------------------------------
     private void handleModeSelected(int count) {
         playerCount = count;
         registerView.setPlayerCount(count);
@@ -77,6 +116,21 @@ public class GameController {
 
     private void handleRegisterSuccess() {
         isPlayerRegistered = true;
+
+        // --- Obtener nombres y dinero desde RegisterGUI ---
+        player1Name = registerView.getPlayer1Name();
+        player1Money = registerView.getPlayer1Money();
+
+        if (playerCount == 2) {
+            player2Name = registerView.getPlayer2Name();
+            player2Money = registerView.getPlayer2Money();
+        } else {
+            player2Name = "";
+            player2Money = 0;
+        }
+
+        // --- Pasar datos al GameGUI ---
+        gameView.setPlayerData(player1Name, player1Money, player2Name, player2Money, playerCount);
         showGame();
     }
 }

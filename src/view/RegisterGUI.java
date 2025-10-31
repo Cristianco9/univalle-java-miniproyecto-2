@@ -7,16 +7,24 @@ import java.awt.event.ActionListener;
 public class RegisterGUI extends JPanel {
 
     private final JLabel titleLabel = new JLabel("REGISTRAR JUGADORES", SwingConstants.CENTER);
+
+    // --- Jugador 1 ---
     private final JLabel nameLabel1 = new JLabel("Jugador 1:");
     private final JTextField nameField1 = new JTextField(20);
+    private final JLabel moneyLabel1 = new JLabel("Dinero inicial (USD):");
+    private final JTextField moneyField1 = new JTextField(10);
 
+    // --- Jugador 2 ---
     private final JLabel nameLabel2 = new JLabel("Jugador 2:");
     private final JTextField nameField2 = new JTextField(20);
+    private final JLabel moneyLabel2 = new JLabel("Dinero inicial (USD):");
+    private final JTextField moneyField2 = new JTextField(10);
 
     private final JButton btnRegister = new JButton("✅ Registrar");
-    private int playerCount = 1; // por defecto 1 jugador
 
-    // Colores
+    private int playerCount = 1; // por defecto un jugador
+
+    // 🎨 Colores y estilos globales
     private final Color backgroundColor = new Color(15, 15, 35);
     private final Color accentColor = new Color(0, 200, 255);
     private final Color buttonColor = new Color(40, 40, 80);
@@ -39,37 +47,55 @@ public class RegisterGUI extends JPanel {
             System.out.println("⚠️ Fuente Orbitron no encontrada.");
         }
 
+        // --- Título ---
         titleLabel.setFont(new Font("Orbitron", Font.BOLD, 36));
         titleLabel.setForeground(accentColor);
         titleLabel.setBorder(BorderFactory.createEmptyBorder(80, 10, 40, 10));
         add(titleLabel, BorderLayout.NORTH);
 
-        // Formulario
+        // --- Formulario principal ---
         JPanel formPanel = new JPanel();
         formPanel.setLayout(new BoxLayout(formPanel, BoxLayout.Y_AXIS));
         formPanel.setOpaque(false);
         formPanel.setBorder(BorderFactory.createEmptyBorder(60, 200, 100, 200));
 
+        // --- Campos jugador 1 ---
         setupField(nameLabel1, nameField1);
+        setupField(moneyLabel1, moneyField1);
+
+        // --- Campos jugador 2 ---
         setupField(nameLabel2, nameField2);
+        setupField(moneyLabel2, moneyField2);
         nameLabel2.setVisible(false);
         nameField2.setVisible(false);
+        moneyLabel2.setVisible(false);
+        moneyField2.setVisible(false);
 
         styleButton(btnRegister);
         btnRegister.setAlignmentX(Component.CENTER_ALIGNMENT);
         btnRegister.setPreferredSize(new Dimension(320, 55));
         btnRegister.setMaximumSize(new Dimension(320, 55));
 
+        // --- Añadimos todos los campos ---
         formPanel.add(nameLabel1);
         formPanel.add(Box.createRigidArea(new Dimension(0, 10)));
         formPanel.add(nameField1);
-        formPanel.add(Box.createRigidArea(new Dimension(0, 20)));
+        formPanel.add(Box.createRigidArea(new Dimension(0, 15)));
+        formPanel.add(moneyLabel1);
+        formPanel.add(Box.createRigidArea(new Dimension(0, 10)));
+        formPanel.add(moneyField1);
+        formPanel.add(Box.createRigidArea(new Dimension(0, 30)));
+
         formPanel.add(nameLabel2);
         formPanel.add(Box.createRigidArea(new Dimension(0, 10)));
         formPanel.add(nameField2);
-        formPanel.add(Box.createRigidArea(new Dimension(0, 30)));
-        formPanel.add(btnRegister);
+        formPanel.add(Box.createRigidArea(new Dimension(0, 15)));
+        formPanel.add(moneyLabel2);
+        formPanel.add(Box.createRigidArea(new Dimension(0, 10)));
+        formPanel.add(moneyField2);
+        formPanel.add(Box.createRigidArea(new Dimension(0, 40)));
 
+        formPanel.add(btnRegister);
         add(formPanel, BorderLayout.CENTER);
     }
 
@@ -111,23 +137,37 @@ public class RegisterGUI extends JPanel {
         });
     }
 
+    // --- Cambiar entre 1 o 2 jugadores ---
     public void setPlayerCount(int count) {
         this.playerCount = count;
         boolean isMulti = count == 2;
         nameLabel2.setVisible(isMulti);
         nameField2.setVisible(isMulti);
+        moneyLabel2.setVisible(isMulti);
+        moneyField2.setVisible(isMulti);
         revalidate();
         repaint();
     }
 
+    // --- Lógica del registro ---
     public void onRegisterSuccess(ActionListener l) {
         btnRegister.addActionListener(e -> {
             String player1 = nameField1.getText().trim();
+            String money1 = moneyField1.getText().trim();
             String player2 = nameField2.getText().trim();
+            String money2 = moneyField2.getText().trim();
 
-            if (player1.isEmpty() || (playerCount == 2 && player2.isEmpty())) {
+            if (player1.isEmpty() || !money1.matches("\\d+")) {
                 JOptionPane.showMessageDialog(this,
-                        "Por favor ingresa todos los nombres requeridos.",
+                        "Por favor ingresa nombre y dinero válido para el Jugador 1.",
+                        "Error de registro",
+                        JOptionPane.ERROR_MESSAGE);
+                return;
+            }
+
+            if (playerCount == 2 && (player2.isEmpty() || !money2.matches("\\d+"))) {
+                JOptionPane.showMessageDialog(this,
+                        "Por favor ingresa nombre y dinero válido para el Jugador 2.",
                         "Error de registro",
                         JOptionPane.ERROR_MESSAGE);
                 return;
@@ -135,12 +175,40 @@ public class RegisterGUI extends JPanel {
 
             JOptionPane.showMessageDialog(this,
                     (playerCount == 1)
-                            ? "✅ Jugador registrado: " + player1
-                            : "✅ Jugadores registrados: " + player1 + " y " + player2,
+                            ? "✅ Jugador registrado: " + player1 + " con $" + money1 + " USD"
+                            : "✅ Jugadores registrados:\n" +
+                            player1 + " ($" + money1 + ") y " + player2 + " ($" + money2 + ")",
                     "Registro exitoso",
                     JOptionPane.INFORMATION_MESSAGE);
 
+            // Guardamos los datos para el controlador
+            btnRegister.putClientProperty("player1", player1);
+            btnRegister.putClientProperty("money1", Integer.parseInt(money1));
+            if (playerCount == 2) {
+                btnRegister.putClientProperty("player2", player2);
+                btnRegister.putClientProperty("money2", Integer.parseInt(money2));
+            }
+
             l.actionPerformed(e);
         });
+    }
+
+    // --- Métodos para obtener los datos registrados ---
+    public String getPlayer1Name() {
+        return (String) btnRegister.getClientProperty("player1");
+    }
+
+    public String getPlayer2Name() {
+        return (String) btnRegister.getClientProperty("player2");
+    }
+
+    public int getPlayer1Money() {
+        Object money = btnRegister.getClientProperty("money1");
+        return money != null ? (int) money : 0;
+    }
+
+    public int getPlayer2Money() {
+        Object money = btnRegister.getClientProperty("money2");
+        return money != null ? (int) money : 0;
     }
 }
