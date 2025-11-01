@@ -4,11 +4,7 @@ import javax.swing.*;
 import java.awt.*;
 import java.awt.event.ActionListener;
 
-/**
- * Pantalla para seleccionar el modo de juego:
- * - Un jugador
- * - Multijugador
- */
+// clase
 public class ModeSelectionGUI extends JPanel {
 
     private final JButton btnSingle = new JButton("🧍 Un jugador");
@@ -21,6 +17,8 @@ public class ModeSelectionGUI extends JPanel {
     private final Color buttonColor = new Color(40, 40, 80);
     private final Color textColor = new Color(240, 240, 240);
 
+
+    // constructor de la ventana
     public ModeSelectionGUI() {
         setPreferredSize(new Dimension(800, 800));
         setLayout(new BorderLayout());
@@ -29,8 +27,9 @@ public class ModeSelectionGUI extends JPanel {
         initComponents();
     }
 
+    // metodo que carga la fuente y agrega los estilos de los botones y etiquetas
     private void initComponents() {
-        // Fuente
+        // carga la fuente
         try {
             Font orbitron = new Font("Orbitron", Font.PLAIN, 16);
             UIManager.put("Button.font", orbitron);
@@ -39,13 +38,13 @@ public class ModeSelectionGUI extends JPanel {
             System.out.println("⚠️ Fuente Orbitron no encontrada.");
         }
 
-        // Título
+        // etiqueta de titulo y sus estilos
         titleLabel.setFont(new Font("Orbitron", Font.BOLD, 36));
         titleLabel.setForeground(accentColor);
         titleLabel.setBorder(BorderFactory.createEmptyBorder(100, 10, 40, 10));
         add(titleLabel, BorderLayout.NORTH);
 
-        // Panel central
+        // panel central
         JPanel centerPanel = new JPanel();
         centerPanel.setLayout(new BoxLayout(centerPanel, BoxLayout.Y_AXIS));
         centerPanel.setOpaque(false);
@@ -66,6 +65,7 @@ public class ModeSelectionGUI extends JPanel {
         add(centerPanel, BorderLayout.CENTER);
     }
 
+    // metodo que estilo los botones
     private void styleButton(JButton button) {
         button.setBackground(buttonColor);
         button.setForeground(textColor);
@@ -78,7 +78,7 @@ public class ModeSelectionGUI extends JPanel {
         button.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         button.setOpaque(true);
 
-        // Efecto hover
+        // efecto hover sobre los botones
         button.addMouseListener(new java.awt.event.MouseAdapter() {
             public void mouseEntered(java.awt.event.MouseEvent evt) {
                 button.setBackground(accentColor);
@@ -92,7 +92,7 @@ public class ModeSelectionGUI extends JPanel {
         });
     }
 
-    // Eventos públicos para el controlador
+    // eventos publicos para el controlador
     public void onSinglePlayerSelected(ActionListener l) {
         btnSingle.addActionListener(l);
     }

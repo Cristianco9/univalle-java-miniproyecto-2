@@ -4,17 +4,18 @@ import javax.swing.*;
 import java.awt.*;
 import java.awt.event.ActionListener;
 
+// clase que registra los jugadoes
 public class RegisterGUI extends JPanel {
 
     private final JLabel titleLabel = new JLabel("REGISTRAR JUGADORES", SwingConstants.CENTER);
 
-    // --- Jugador 1 ---
+    // jugador 1
     private final JLabel nameLabel1 = new JLabel("Jugador 1:");
     private final JTextField nameField1 = new JTextField(20);
     private final JLabel moneyLabel1 = new JLabel("Dinero inicial (USD):");
     private final JTextField moneyField1 = new JTextField(10);
 
-    // --- Jugador 2 ---
+    // jugador 2
     private final JLabel nameLabel2 = new JLabel("Jugador 2:");
     private final JTextField nameField2 = new JTextField(20);
     private final JLabel moneyLabel2 = new JLabel("Dinero inicial (USD):");
@@ -24,12 +25,13 @@ public class RegisterGUI extends JPanel {
 
     private int playerCount = 1; // por defecto un jugador
 
-    // 🎨 Colores y estilos globales
+    // colores y estilos globales
     private final Color backgroundColor = new Color(15, 15, 35);
     private final Color accentColor = new Color(0, 200, 255);
     private final Color buttonColor = new Color(40, 40, 80);
     private final Color textColor = new Color(240, 240, 240);
 
+    // constructor de la ventana
     public RegisterGUI() {
         setPreferredSize(new Dimension(800, 800));
         setLayout(new BorderLayout());
@@ -37,6 +39,7 @@ public class RegisterGUI extends JPanel {
         initComponents();
     }
 
+    // metodo que inicia los campos y las etiquetas
     private void initComponents() {
         try {
             Font orbitron = new Font("Orbitron", Font.PLAIN, 16);
@@ -47,23 +50,23 @@ public class RegisterGUI extends JPanel {
             System.out.println("⚠️ Fuente Orbitron no encontrada.");
         }
 
-        // --- Título ---
+        // titulo
         titleLabel.setFont(new Font("Orbitron", Font.BOLD, 36));
         titleLabel.setForeground(accentColor);
         titleLabel.setBorder(BorderFactory.createEmptyBorder(80, 10, 40, 10));
         add(titleLabel, BorderLayout.NORTH);
 
-        // --- Formulario principal ---
+        // formulario
         JPanel formPanel = new JPanel();
         formPanel.setLayout(new BoxLayout(formPanel, BoxLayout.Y_AXIS));
         formPanel.setOpaque(false);
         formPanel.setBorder(BorderFactory.createEmptyBorder(60, 200, 100, 200));
 
-        // --- Campos jugador 1 ---
+        // campos jugador 1
         setupField(nameLabel1, nameField1);
         setupField(moneyLabel1, moneyField1);
 
-        // --- Campos jugador 2 ---
+        // campos jugador 2
         setupField(nameLabel2, nameField2);
         setupField(moneyLabel2, moneyField2);
         nameLabel2.setVisible(false);
@@ -76,7 +79,7 @@ public class RegisterGUI extends JPanel {
         btnRegister.setPreferredSize(new Dimension(320, 55));
         btnRegister.setMaximumSize(new Dimension(320, 55));
 
-        // --- Añadimos todos los campos ---
+        // se anaden todos los elementos
         formPanel.add(nameLabel1);
         formPanel.add(Box.createRigidArea(new Dimension(0, 10)));
         formPanel.add(nameField1);
@@ -113,6 +116,7 @@ public class RegisterGUI extends JPanel {
         field.setAlignmentX(Component.CENTER_ALIGNMENT);
     }
 
+    // metodo que estiliza los botones
     private void styleButton(JButton button) {
         button.setBackground(buttonColor);
         button.setForeground(textColor);
@@ -137,7 +141,7 @@ public class RegisterGUI extends JPanel {
         });
     }
 
-    // --- Cambiar entre 1 o 2 jugadores ---
+    // cambiar entre 1 o 2 jugadores
     public void setPlayerCount(int count) {
         this.playerCount = count;
         boolean isMulti = count == 2;
@@ -149,7 +153,7 @@ public class RegisterGUI extends JPanel {
         repaint();
     }
 
-    // --- Lógica del registro ---
+    // logica que registra jugadores
     public void onRegisterSuccess(ActionListener l) {
         btnRegister.addActionListener(e -> {
             String player1 = nameField1.getText().trim();
@@ -193,7 +197,7 @@ public class RegisterGUI extends JPanel {
         });
     }
 
-    // --- Métodos para obtener los datos registrados ---
+    // metodos para obtener los datos registrados
     public String getPlayer1Name() {
         return (String) btnRegister.getClientProperty("player1");
     }

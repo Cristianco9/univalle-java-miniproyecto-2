@@ -4,29 +4,28 @@ import javax.swing.*;
 import java.awt.*;
 import java.awt.event.ActionListener;
 
-/**
- * Pantalla de inicio del juego CRAPS DELUXE con diseño tipo videojuego.
- * Tamaño fijo: 800x800 px. Fuente global: Orbitron.
- */
+// clase de la vista incial de juego
 public class StartGUI extends JPanel {
 
+    // se declaran los botones y etiquetas
     private final JButton btnStart = new JButton("🎲 Iniciar Juego");
     private final JButton btnRegister = new JButton("🧍 Registrar Jugador");
     private final JButton btnExit = new JButton("❌ Salir del Juego"); // 🔹 nuevo botón
     private final JLabel titleLabel = new JLabel("CRAPS DELUXE", SwingConstants.CENTER);
 
-    // Etiquetas informativas inferiores
+    // etiquetas informativas inferiores
     private final JLabel authorLabelTitle = new JLabel("Desarrollado por:", SwingConstants.CENTER);
     private final JLabel authorLabel = new JLabel("Cristian Camilo Cortes Ortiz", SwingConstants.CENTER);
     private final JLabel dateLabel = new JLabel("Fecha:", SwingConstants.CENTER);
     private final JLabel dateLabelValue = new JLabel("Viernes, 31 Octubre 2025", SwingConstants.CENTER);
 
-    // Paleta de colores tipo videojuego
+    // colores almacenados en variables
     private final Color backgroundColor = new Color(15, 15, 35);
     private final Color accentColor = new Color(0, 200, 255);
     private final Color buttonColor = new Color(40, 40, 80);
     private final Color textColor = new Color(240, 240, 240);
 
+    // constructor del juego
     public StartGUI() {
         setPreferredSize(new Dimension(800, 800));
         setLayout(new BorderLayout());
@@ -35,7 +34,7 @@ public class StartGUI extends JPanel {
     }
 
     private void initComponents() {
-        // Intentar aplicar fuente Orbitron a todo el UI
+        // intenta carga la fuente
         try {
             Font orbitron = new Font("Orbitron", Font.PLAIN, 16);
             UIManager.put("Button.font", orbitron);
@@ -44,13 +43,13 @@ public class StartGUI extends JPanel {
             System.out.println("⚠️ Fuente Orbitron no encontrada. Se usará la fuente predeterminada.");
         }
 
-        // --- TÍTULO ---
+        // titulo de la ventana
         titleLabel.setFont(new Font("Orbitron", Font.BOLD, 42));
         titleLabel.setForeground(accentColor);
         titleLabel.setBorder(BorderFactory.createEmptyBorder(60, 10, 30, 10));
         add(titleLabel, BorderLayout.NORTH);
 
-        // --- PANEL CENTRAL (botones juntos) ---
+        // panel de los botones
         JPanel centerPanel = new JPanel();
         centerPanel.setLayout(new BoxLayout(centerPanel, BoxLayout.Y_AXIS));
         centerPanel.setOpaque(false);
@@ -58,7 +57,8 @@ public class StartGUI extends JPanel {
 
         styleButton(btnStart);
         styleButton(btnRegister);
-        styleExitButton(btnExit); // 🔹 estilo especial para el botón salir
+        // boton de salir estilos diferentes
+        styleExitButton(btnExit);
 
         Dimension buttonSize = new Dimension(250, 50);
         btnStart.setMaximumSize(buttonSize);
@@ -72,12 +72,12 @@ public class StartGUI extends JPanel {
         centerPanel.add(btnStart);
         centerPanel.add(Box.createRigidArea(new Dimension(0, 5)));
         centerPanel.add(btnRegister);
-        centerPanel.add(Box.createRigidArea(new Dimension(0, 20))); // espacio extra antes de salir
+        centerPanel.add(Box.createRigidArea(new Dimension(0, 20)));
         centerPanel.add(btnExit);
 
         add(centerPanel, BorderLayout.CENTER);
 
-        // --- PANEL INFERIOR (autor + fecha en columna) ---
+        // panel inferior con los datos del autor del juego
         JPanel footerPanel = new JPanel();
         footerPanel.setLayout(new BoxLayout(footerPanel, BoxLayout.Y_AXIS));
         footerPanel.setOpaque(false);
@@ -110,9 +110,7 @@ public class StartGUI extends JPanel {
         add(footerPanel, BorderLayout.SOUTH);
     }
 
-    /**
-     * Aplica estilo visual personalizado a los botones principales.
-     */
+    // metodo que estiliza los botones
     private void styleButton(JButton button) {
         button.setBackground(buttonColor);
         button.setForeground(textColor);
@@ -122,7 +120,7 @@ public class StartGUI extends JPanel {
         button.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         button.setOpaque(true);
 
-        // Efecto hover
+        // efecto hover
         button.addMouseListener(new java.awt.event.MouseAdapter() {
             public void mouseEntered(java.awt.event.MouseEvent evt) {
                 button.setBackground(accentColor);
@@ -136,9 +134,7 @@ public class StartGUI extends JPanel {
         });
     }
 
-    /**
-     * Estilo visual para el botón "Salir del Juego".
-     */
+    // estilos del boton del salir
     private void styleExitButton(JButton button) {
         button.setBackground(new Color(100, 20, 20));
         button.setForeground(Color.WHITE);
@@ -161,7 +157,7 @@ public class StartGUI extends JPanel {
         });
     }
 
-    // Métodos para conectar eventos desde el controlador
+    // metodos para conectar eventos desde el controlador
     public void onStart(ActionListener l) {
         btnStart.addActionListener(l);
     }

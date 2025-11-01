@@ -4,12 +4,15 @@ import javax.swing.*;
 import java.awt.*;
 import java.awt.event.ActionListener;
 
+// clase de la vista de juego terminado
 public class GameOverGUI extends JPanel {
 
+    // se definen las etiquetas
     private final JLabel titleLabel = new JLabel("FIN DEL JUEGO", SwingConstants.CENTER);
     private final JLabel winnerLabel = new JLabel("", SwingConstants.CENTER);
     private final JButton btnBackToMenu = new JButton("⬅️ Volver al Menú Principal");
 
+    // se definen los colores en variables
     private final JPanel resultsPanel = new JPanel();
     private final Color backgroundColor = new Color(15, 15, 35);
     private final Color accentColor = new Color(0, 200, 255);
@@ -18,6 +21,7 @@ public class GameOverGUI extends JPanel {
     private final Color winnerColor = new Color(0, 255, 180);
     private final Color buttonColor = new Color(40, 40, 80);
 
+    // constructor de la ventana
     public GameOverGUI() {
         setPreferredSize(new Dimension(800, 800));
         setLayout(new BorderLayout());
@@ -25,6 +29,7 @@ public class GameOverGUI extends JPanel {
         initComponents();
     }
 
+    // metodo que carga la fuente
     private void initComponents() {
         try {
             Font orbitron = new Font("Orbitron", Font.PLAIN, 16);
@@ -34,29 +39,30 @@ public class GameOverGUI extends JPanel {
             System.out.println("⚠️ Fuente Orbitron no encontrada.");
         }
 
-        // --- Título ---
+        // titulo de la ventana
         titleLabel.setFont(new Font("Orbitron", Font.BOLD, 42));
         titleLabel.setForeground(accentColor);
         titleLabel.setBorder(BorderFactory.createEmptyBorder(40, 10, 20, 10));
         add(titleLabel, BorderLayout.NORTH);
 
-        // --- Ganador ---
+        // etiqueta del ganador
         winnerLabel.setFont(new Font("Orbitron", Font.BOLD, 24));
         winnerLabel.setForeground(winnerColor);
         winnerLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
         winnerLabel.setBorder(BorderFactory.createEmptyBorder(10, 10, 30, 10));
 
-        // --- Panel de resultados ---
+        // datos de la partida
         resultsPanel.setLayout(new BoxLayout(resultsPanel, BoxLayout.Y_AXIS));
         resultsPanel.setOpaque(false);
         resultsPanel.setAlignmentX(Component.CENTER_ALIGNMENT);
         resultsPanel.setBorder(BorderFactory.createEmptyBorder(30, 100, 30, 100));
 
-        // --- Botón ---
+        // boton de regresas
         styleButton(btnBackToMenu);
         btnBackToMenu.setAlignmentX(Component.CENTER_ALIGNMENT);
         btnBackToMenu.setMaximumSize(new Dimension(300, 60));
 
+        // se define el panel inferior y sus estilos
         JPanel bottomPanel = new JPanel();
         bottomPanel.setOpaque(false);
         bottomPanel.setLayout(new BoxLayout(bottomPanel, BoxLayout.Y_AXIS));
@@ -64,7 +70,7 @@ public class GameOverGUI extends JPanel {
         bottomPanel.add(btnBackToMenu);
         bottomPanel.add(Box.createRigidArea(new Dimension(0, 40)));
 
-        // --- Agregar todo ---
+        // se agrega el panel central
         JPanel centerPanel = new JPanel();
         centerPanel.setLayout(new BoxLayout(centerPanel, BoxLayout.Y_AXIS));
         centerPanel.setOpaque(false);
@@ -75,6 +81,7 @@ public class GameOverGUI extends JPanel {
         add(bottomPanel, BorderLayout.SOUTH);
     }
 
+    // metodo que estiliza los botones de la vista
     private void styleButton(JButton button) {
         button.setBackground(buttonColor);
         button.setForeground(textColor);
@@ -99,7 +106,7 @@ public class GameOverGUI extends JPanel {
         });
     }
 
-    // 🔹 Crea una tarjeta visual para mostrar la información de cada jugador
+    // metodo que crea una tarjeta visual para mostrar la información de cada jugador
     private JPanel createPlayerCard(String playerName, int initial, int finalMoney, boolean isWinner) {
         JPanel card = new JPanel();
         card.setLayout(new BoxLayout(card, BoxLayout.Y_AXIS));
@@ -133,7 +140,7 @@ public class GameOverGUI extends JPanel {
         return card;
     }
 
-    // 🔹 Configura los datos finales
+    // metodo que agrega los datos
     public void setFinalResults(String winner, String p1Name, int p1Initial, int p1Final,
                                 String p2Name, int p2Initial, int p2Final) {
 
