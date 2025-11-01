@@ -35,6 +35,8 @@ public class GameGUI extends JPanel {
     private boolean isPointPhase = false;
     private int pointValue = 0;
 
+    private GameOverListener gameOverListener;
+
     // --- Paleta visual ---
     private final Color backgroundColor = new Color(15, 15, 35);
     private final Color accentColor = new Color(0, 200, 255);
@@ -291,6 +293,18 @@ public class GameGUI extends JPanel {
         JOptionPane.showMessageDialog(this, "🏁 FIN DEL JUEGO\n" + message, "Juego terminado", JOptionPane.INFORMATION_MESSAGE);
         rollButton.setEnabled(false);
         statusLabel.setText("🏁 " + message);
+
+        // 🔹 Determinar ganador y notificar al controlador
+        String winner;
+        if (playerCount == 1) {
+            winner = (player1Money > 0) ? player1Name : "Casa";
+        } else {
+            winner = (player1Money > player2Money) ? player1Name : player2Name;
+        }
+
+        if (gameOverListener != null) {
+            gameOverListener.onGameOver(winner, player1Money, player2Money);
+        }
     }
 
     public void resetGame() {
@@ -305,5 +319,9 @@ public class GameGUI extends JPanel {
         updateScoreLabels();
         updateTurnLabel();
         statusLabel.setText("Presiona \"Lanzar Dados\" para comenzar.");
+    }
+
+    public void onGameOver(GameOverListener listener) {
+        this.gameOverListener = listener;
     }
 }

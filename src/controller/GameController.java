@@ -15,15 +15,11 @@ public class GameController {
     private final ModeSelectionGUI modeView;
     private final RegisterGUI registerView;
     private final GameGUI gameView;
+    private final GameOverGUI gameOverView;
 
-    private boolean isPlayerRegistered = false;
     private int playerCount = 1;
-
-    // 🔹 Datos de los jugadores
-    private String player1Name = "";
-    private String player2Name = "";
-    private int player1Money = 0;
-    private int player2Money = 0;
+    private String player1Name, player2Name;
+    private int player1InitialMoney, player2InitialMoney;
 
     public GameController() {
         mainFrame = new JFrame("CRAPS DELUXE");
@@ -39,14 +35,14 @@ public class GameController {
         modeView = new ModeSelectionGUI();
         registerView = new RegisterGUI();
         gameView = new GameGUI();
+        gameOverView = new GameOverGUI();
 
-        // Agregar vistas al panel de tarjetas
         cardPanel.add(startView, "start");
         cardPanel.add(modeView, "mode");
         cardPanel.add(registerView, "register");
         cardPanel.add(gameView, "game");
+        cardPanel.add(gameOverView, "gameover");
 
-        // Conectar eventos
         connectEvents();
 
         mainFrame.setContentPane(cardPanel);
@@ -56,18 +52,7 @@ public class GameController {
 
     private void connectEvents() {
         // --- StartGUI ---
-        startView.onStart(e -> {
-            if (!isPlayerRegistered) {
-                JOptionPane.showMessageDialog(mainFrame,
-                        "⚠️ Primero debes registrar al jugador antes de iniciar el juego.",
-                        "Registro requerido",
-                        JOptionPane.WARNING_MESSAGE);
-                showModeSelection();
-            } else {
-                showGame();
-            }
-        });
-
+        startView.onStart(e -> showModeSelection());
         startView.onRegister(e -> showModeSelection());
         startView.onExit(e -> System.exit(0));
 
@@ -80,15 +65,12 @@ public class GameController {
 
         // --- GameGUI ---
         gameView.onRollDice(e -> gameView.rollDice());
-        gameView.onBack(e -> {
-            isPlayerRegistered = false;
-            showStart();
-        });
+        gameView.onBack(e -> showStart());
+
+        // --- GameOverGUI ---
+        gameOverView.onBackToMenu(e -> showStart());
     }
 
-    // ---------------------------------------
-    // 🔹 Métodos de navegación
-    // ---------------------------------------
     public void showStart() {
         layout.show(cardPanel, "start");
     }
@@ -105,9 +87,16 @@ public class GameController {
         layout.show(cardPanel, "game");
     }
 
-    // ---------------------------------------
-    // 🔹 Lógica de flujo del juego
-    // ---------------------------------------
+    public void showGameOver(String winner, int p1Final, int p2Final) {
+        gameOverView.setFinalResults(
+                winner,
+                player1Name, player1InitialMoney, p1Final,
+                playerCount == 2 ? player2Name : null,
+                player2InitialMoney, p2Final
+        );
+        layout.show(cardPanel, "gameover");
+    }
+
     private void handleModeSelected(int count) {
         playerCount = count;
         registerView.setPlayerCount(count);
@@ -115,22 +104,22 @@ public class GameController {
     }
 
     private void handleRegisterSuccess() {
-        isPlayerRegistered = true;
-
-        // --- Obtener nombres y dinero desde RegisterGUI ---
         player1Name = registerView.getPlayer1Name();
-        player1Money = registerView.getPlayer1Money();
+        player1InitialMoney = registerView.getPlayer1Money();
 
         if (playerCount == 2) {
             player2Name = registerView.getPlayer2Name();
-            player2Money = registerView.getPlayer2Money();
-        } else {
-            player2Name = "";
-            player2Money = 0;
+            player2InitialMoney = registerView.getPlayer2Money();
         }
 
-        // --- Pasar datos al GameGUI ---
-        gameView.setPlayerData(player1Name, player1Money, player2Name, player2Money, playerCount);
+        gameView.setPlayerData(player1Name, player1InitialMoney,
+                player2Name, player2InitialMoney, playerCount);
+
+        // Escucha el fin del juego
+        gameView.onGameOver((winner, p1Final, p2Final) -> {
+            showGameOver(winner, p1Final, p2Final);
+        });
+
         showGame();
     }
 }
